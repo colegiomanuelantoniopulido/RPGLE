@@ -1,5 +1,5 @@
 **free
-
+// Prueba Git
 //=============================================================================
 //   SISTEMA     : INVENTARIO
 //   PROGRAMA    : INV01 (Valor Total de Productos)
