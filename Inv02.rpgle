@@ -2,88 +2,182 @@
 
 //=============================================================================
 //   SISTEMA     : INVENTARIO
-//   PROGRAMA    : INV01 (Valor Total de Productos)
-//   DESCRIPCION : calcular el valor total de un producto en almacén (Precio × Existencias)
+//   PROGRAMA    : INV02 (Valor Total de Productos - Modular Free-Form)
+//   DESCRIPCION : Calcula valor total de inventario con procedimientos y
+//                 manejo seguro de errores (Fase 1 - Ejercicio 1)
 //   AUTOR       : José García
-//   FECHA       : 2026-12-06
-//=============================================================================
-//   HISTORIAL DE MODIFICACIONES:
-//   Fecha      Autor         ID_Ticket   Descripción
-//   ---------- ------------ ----------- --------------------------------------
-//   2026-12-06 J.García     TK-00001    Creación inicial del módulo en Visual Studio Code.
+//   FECHA       : 2026-12-11
 //=============================================================================
 
-ctl-opt dftactgrp(*no) actgrp(*new);
+ctl-opt dftactgrp(*no) actgrp(*new) option(*srcstmt: *nodebugio);
 
-// 1. Declaracion estructura de datos (dcl-ds):
+// 1. Constantes y plantilla de estructura (reutilizable en procedimientos)
+dcl-c MAX_PRODUCTOS 3;
 
-dcl-ds productos dim(3) qualified inz;
-    codigo     int(10) inz (0);
-    nombre     varchar(30);
-    precio     packed(7:2) inz (0);
-    existencia int(5) inz (0);
+dcl-ds t_producto qualified template;
+    codigo     int(10) inz(0);
+    nombre     varchar(30) inz('');
+    precio     packed(7:2) inz(0);
+    existencia int(5) inz(0);
 end-ds;
 
-// 2. Declaración de variables independiente (dcl-s):
+// 2. Variables globales mínimas del flujo principal
+dcl-ds productos likeds(t_producto) dim(MAX_PRODUCTOS) inz(*likeds);
+dcl-s subtotal     packed(11:2) inz(0);
+dcl-s totalGeneral packed(11:2) inz(0);
+dcl-s x            int(5) inz(0);
+dcl-s pausa        char(1) inz('');
 
-dcl-s Subtotal      packed(11:2) inz (0);
-dcl-s totalGeneral  packed(11:2) inz (0);
-dcl-s x             Int(5) inz (0);
-dcl-s entrada       char(25);
-dcl-s msg varchar(25);
-
-// 3. Operación matemática:
-
+// 3. Flujo principal limpio (solo orquesta llamadas a procedimientos)
 for x = 1 to %elem(productos);
-    msg = 'codigo ' + %char(x) + ':';
-    clear entrada;
-    dsply msg '' entrada;
-    productos(x).codigo = %dec(entrada: 10: 0);
-  
-    msg = 'nombre ' + %char(x) + ':';
-    clear entrada;
-    dsply msg '' entrada;
-    productos(x).nombre = %trim(entrada);
+    cargarProducto(x: productos(x));
+    subtotal = calcularSubtotal(productos(x));
+    totalGeneral += subtotal;
 
-  
-    msg = 'precio ' + %char(x) + ':';
-    clear entrada;
-    dsply msg '' entrada;
-    productos(x).precio = %dec(entrada: 7: 2);
-  
-    msg = 'existencia ' + %char(x) + ':';
-    clear entrada;
-    dsply msg '' entrada;
-    productos(x).existencia = %dec(entrada: 5: 0);
-
-    subtotal = productos(x).precio * productos(x).existencia;
-    totalGeneral = totalGeneral + subtotal;
-
-    dsply (productos(x).nombre + 'Subtotal:' + %char(subtotal));
+    dsply (productos(x).nombre + ' | Subt: ' + %char(subtotal));
     dsply ('--------------------------------------------------');
-
 endfor;
 
-// --- 4. VISUALIZACIÓN DEL REPORTE FINAL ---
-dsply ('==================================================');
-dsply ('           RESUMEN FINAL DE INVENTARIO            ');
-dsply ('==================================================');
+mostrarResumen(productos: totalGeneral);
 
-for x = 1 to %elem(productos);
-    subtotal = productos(x).precio * productos(x).existencia;
-    dsply ('Item ' + %char(x) + ': Cod=' + %char(productos(x).codigo));
-    dsply ('Item ' + %char(x) + ': Nom=' + %char(productos(x).nombre));
-    dsply ('Item ' + %char(x) + ': Can=' + %char(productos(x).existencia));
-    dsply ('Item ' + %char(x) + ': Pre=' + %char(productos(x).precio));
-    dsply ('Item ' + %char(x) + ': Subt=' + %char(subtotal));
-
-endfor;
-
-dsply ('==================================================');
-dsply ('TOTAL GENERAL' + %char(totalGeneral));
-dsply ('=================================');
-dsply 'Presione Enter para salir.' '' entrada;
-*INLR = *ON;
+dsply 'Presione Enter para salir.' '' pausa;
+*inlr = *on;
 return;
 
+//=============================================================================
+// SUBPROCEDIMIENTOS (Lógica encapsulada y reutilizable)
+//=============================================================================
 
+dcl-proc cargarProducto;
+    dcl-pi *n;
+        indice int(5) const;
+        prod   likeds(t_producto);
+    end-pi;
+
+    prod.codigo     = pedirEntero('Codigo ' + %char(indice) + ':': 999999999);
+    prod.nombre     = pedirTexto('Nombre ' + %char(indice) + ':');
+    prod.precio     = pedirDecimal('Precio ' + %char(indice) + ':');
+    prod.existencia = pedirEntero('Existencia ' + %char(indice) + ':': 32767);
+end-proc;
+
+//-----------------------------------------------------------------------------
+dcl-proc calcularSubtotal;
+    dcl-pi *n packed(11:2);
+        prod likeds(t_producto) const;
+    end-pi;
+
+    return prod.precio * prod.existencia;
+end-proc;
+
+//-----------------------------------------------------------------------------
+dcl-proc pedirTexto;
+    dcl-pi *n varchar(30);
+        etiqueta varchar(20) const;
+    end-pi;
+
+    dcl-s entrada char(30) inz('');
+    dcl-s texto   varchar(30) inz('');
+    dcl-s valido  ind inz(*off);
+
+    dow not valido;
+        clear entrada;
+        dsply etiqueta '' entrada;
+        texto = %trim(entrada);
+
+        if texto = '';
+            dsply 'Error: el nombre no puede estar vacio.';
+        elseif %check('0123456789.,-+ ': texto) = 0;
+            dsply 'Error: el nombre no puede ser solo numeros.';
+        else;
+            valido = *on;
+        endif;
+    enddo;
+
+    return texto;
+end-proc;
+//-----------------------------------------------------------------------------
+dcl-proc pedirEntero;
+    dcl-pi *n int(10);
+        etiqueta varchar(20) const;
+        maxValor int(10) const;
+    end-pi;
+
+    dcl-s entrada char(25) inz('');
+    dcl-s valor   int(10) inz(0);
+    dcl-s valido  ind inz(*off);
+
+    dow not valido;
+        clear entrada;
+        dsply etiqueta '' entrada;
+
+        monitor;
+            valor = %int(%trim(entrada));
+            if valor >= 0 and valor <= maxValor;
+                valido = *on;
+            else;
+                dsply ('Error: rango permitido 0..' + %char(maxValor));
+            endif;
+        on-error;
+            dsply 'Error: ingrese un numero entero valido.';
+        endmon;
+    enddo;
+
+    return valor;
+end-proc;
+
+//-----------------------------------------------------------------------------
+dcl-proc pedirDecimal;
+    dcl-pi *n packed(7:2);
+        etiqueta varchar(9) const;
+    end-pi;
+
+    dcl-s entrada char(25) inz('');
+    dcl-s valor   packed(7:2) inz(0);
+    dcl-s valido  ind inz(*off);
+
+    dow not valido;
+        clear entrada;
+        dsply etiqueta '' entrada;
+
+        monitor;
+            valor = %dec(%trim(entrada): 7: 2);
+            if valor >= 0;
+                valido = *on;
+            else;
+                dsply 'Error: el monto debe ser >= 0.';
+            endif;
+        on-error;
+            dsply 'Error: ingrese un decimal valido (ej 12.50).';
+        endmon;
+    enddo;
+
+    return valor;
+end-proc;
+
+//-----------------------------------------------------------------------------
+dcl-proc mostrarResumen;
+    dcl-pi *n;
+        lista likeds(t_producto) dim(MAX_PRODUCTOS) const;
+        total packed(11:2) const;
+    end-pi;
+
+    dcl-s i    int(5) inz(0);
+    dcl-s subt packed(11:2) inz(0);
+
+    dsply ('==================================================');
+    dsply ('           RESUMEN FINAL DE INVENTARIO            ');
+    dsply ('==================================================');
+
+    for i = 1 to %elem(lista);
+        subt = calcularSubtotal(lista(i));
+        dsply ('Item ' + %char(i) + ': Cod=' + %char(lista(i).codigo));
+        dsply ('Item ' + %char(i) + ': Nom=' + lista(i).nombre);
+        dsply ('Item ' + %char(i) + ': Can=' + %char(lista(i).existencia));
+        dsply ('Item ' + %char(i) + ': Pre=' + %char(lista(i).precio));
+        dsply ('Item ' + %char(i) + ': Subt=' + %char(subt));
+    endfor;
+
+    dsply ('==================================================');
+    dsply ('TOTAL GENERAL: ' + %char(total));
+    dsply ('==================================================');
+end-proc;

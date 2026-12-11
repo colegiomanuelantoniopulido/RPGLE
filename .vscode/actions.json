@@ -6,5 +6,13 @@
     "extensions": ["rpgle"],
     "deployFirst": true,
     "command": "CRTBNDRPG PGM(&CURLIB/&NAME) SRCSTMF('&RELATIVEPATH') OPTION(*EVENTF) DBGVIEW(*SOURCE) TGTCCSID(*JOB)"
+  },
+  {
+    "name": "Subir y Compilar CLLE (pub400)",
+    "type": "file",
+    "environment": "ile",
+    "extensions": ["clle"],
+    "deployFirst": true,
+    "command": "CRTBNDCL PGM(&CURLIB/&NAME) SRCSTMF('&RELATIVEPATH') OPTION(*EVENTF) DBGVIEW(*SOURCE)"
   }
 ]
