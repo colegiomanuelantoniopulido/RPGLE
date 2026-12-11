@@ -1,0 +1,10 @@
+[
+  {
+    "name": "Subir y Compilar RPGLE (pub400)",
+    "type": "file",
+    "environment": "ile",
+    "extensions": ["rpgle"],
+    "deployFirst": true,
+    "command": "CRTBNDRPG PGM(&CURLIB/&NAME) SRCSTMF('&RELATIVEPATH') OPTION(*EVENTF) DBGVIEW(*SOURCE) TGTCCSID(*JOB)"
+  }
+]

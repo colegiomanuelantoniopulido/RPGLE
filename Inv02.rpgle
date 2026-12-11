@@ -1,5 +1,5 @@
 **free
-// Prueba Git
+
 //=============================================================================
 //   SISTEMA     : INVENTARIO
 //   PROGRAMA    : INV01 (Valor Total de Productos)
@@ -17,43 +17,49 @@ ctl-opt dftactgrp(*no) actgrp(*new);
 
 // 1. Declaracion estructura de datos (dcl-ds):
 
-dcl-ds productos dim(3) qualified;
-    codigo     int(10);
+dcl-ds productos dim(3) qualified inz;
+    codigo     int(10) inz (0);
     nombre     varchar(30);
-    precio     packed(7:2);
-    existencia int(5);
+    precio     packed(7:2) inz (0);
+    existencia int(5) inz (0);
 end-ds;
 
 // 2. Declaración de variables independiente (dcl-s):
 
-dcl-s Subtotal      packed(11:2);
+dcl-s Subtotal      packed(11:2) inz (0);
 dcl-s totalGeneral  packed(11:2) inz (0);
-dcl-s x             Int(5);
-dcl-s entrada       char(50);
+dcl-s x             Int(5) inz (0);
+dcl-s entrada       char(25);
+dcl-s msg varchar(25);
 
 // 3. Operación matemática:
 
 for x = 1 to %elem(productos);
+    msg = 'codigo ' + %char(x) + ':';
     clear entrada;
-    dsply ('Ingrese codigo para producto ' + %char(x) + ':') '' entrada;
+    dsply msg '' entrada;
     productos(x).codigo = %dec(entrada: 10: 0);
-
+  
+    msg = 'nombre ' + %char(x) + ':';
     clear entrada;
-    dsply ('Ingrese nombre del producto ' + %char(x) + ':') '' entrada;
-    productos(x).nombre = entrada;
+    dsply msg '' entrada;
+    productos(x).nombre = %trim(entrada);
 
+  
+    msg = 'precio ' + %char(x) + ':';
     clear entrada;
-    dsply ('Ingrese precio del producto ' + %char(x) + ':') '' entrada;
-    productos(x).precio = %dec(entrada: 7:2);
-
+    dsply msg '' entrada;
+    productos(x).precio = %dec(entrada: 7: 2);
+  
+    msg = 'existencia ' + %char(x) + ':';
     clear entrada;
-    dsply ('Ingrese existencia del producto ' + %char(x) + ':') '' entrada;
+    dsply msg '' entrada;
     productos(x).existencia = %dec(entrada: 5: 0);
 
     subtotal = productos(x).precio * productos(x).existencia;
     totalGeneral = totalGeneral + subtotal;
 
-    dsply ('>> REGISTRADO: ' + productos(x).nombre + ' | Subtotal: $' + %char(subtotal));
+    dsply (productos(x).nombre + 'Subtotal:' + %char(subtotal));
     dsply ('--------------------------------------------------');
 
 endfor;
@@ -65,16 +71,19 @@ dsply ('==================================================');
 
 for x = 1 to %elem(productos);
     subtotal = productos(x).precio * productos(x).existencia;
-    
-    dsply ('Item ' + %char(x) + ': Cod=' + %char(productos(x).codigo) + ' | ' + productos(x).nombre);
-    dsply ('Item ' + %char(x) + ': Cant=' + %char(productos(x).existencia) + ' | Precio=$' + %char(productos(x).precio)
-    + ' | Subt=$' + %char(subtotal));
+    dsply ('Item ' + %char(x) + ': Cod=' + %char(productos(x).codigo));
+    dsply ('Item ' + %char(x) + ': Nom=' + %char(productos(x).nombre));
+    dsply ('Item ' + %char(x) + ': Can=' + %char(productos(x).existencia));
+    dsply ('Item ' + %char(x) + ': Pre=' + %char(productos(x).precio));
+    dsply ('Item ' + %char(x) + ': Subt=' + %char(subtotal));
+
 endfor;
 
 dsply ('==================================================');
-dsply ('>>> TOTAL GENERAL DEL INVENTARIO: $' + %char(totalGeneral)) '' entrada;
-dsply ('==================================================');
-
+dsply ('TOTAL GENERAL' + %char(totalGeneral));
+dsply ('=================================');
+dsply 'Presione Enter para salir.' '' entrada;
+*INLR = *ON;
 return;
 
 
