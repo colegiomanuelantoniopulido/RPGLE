@@ -3,59 +3,54 @@
     "name": "Subir y Compilar RPGLE (pub400)",
     "type": "file",
     "environment": "ile",
-    "extensions": [
-      "rpgle"
-    ],
+    "extensions": ["rpgle"],
     "deployFirst": true,
     "command": "CRTBNDRPG PGM(&CURLIB/&NAME) SRCSTMF('&RELATIVEPATH') OPTION(*EVENTF) DBGVIEW(*SOURCE) TGTCCSID(*JOB)"
+  },
+  {
+    "name": "Compilar Modulo ILE (*MODULE)",
+    "type": "file",
+    "environment": "ile",
+    "extensions": ["rpgle"],
+    "deployFirst": true,
+    "command": "CRTRPGMOD MODULE(&CURLIB/&NAME) SRCSTMF('&RELATIVEPATH') OPTION(*EVENTF) DBGVIEW(*SOURCE) TGTCCSID(*JOB)"
+  },
+  {
+    "name": "Crear Service Program (*SRVPGM desde .bnd)",
+    "type": "file",
+    "environment": "ile",
+    "extensions": ["bnd"],
+    "deployFirst": true,
+    "command": "CRTSRVPGM SRVPGM(&CURLIB/&NAME) MODULE(&CURLIB/&NAME) EXPORT(*SRCFILE) SRCSTMF('&RELATIVEPATH') ACTGRP(*CALLER)"
   },
   {
     "name": "Subir y Compilar CLLE (pub400)",
     "type": "file",
     "environment": "ile",
-    "extensions": [
-      "clle"
-    ],
+    "extensions": ["clle"],
     "deployFirst": true,
     "command": "CRTBNDCL PGM(&CURLIB/&NAME) SRCSTMF('&RELATIVEPATH') OPTION(*EVENTF) DBGVIEW(*SOURCE)"
   },
   {
-    "name": "Create RPGLE Program",
-    "command": "CRTBNDRPG PGM(&CURLIB/&NAME) SRCSTMF('&RELATIVEPATH') OPTION(*EVENTF) DBGVIEW(*SOURCE) TGTCCSID(*JOB)",
-    "deployFirst": true,
+    "name": "Subir y Compilar SQLRPGLE (*PGM)",
+    "type": "file",
     "environment": "ile",
-    "extensions": [
-      "RPGLE"
-    ]
+    "extensions": ["sqlrpgle"],
+    "deployFirst": true,
+    "command": "CRTSQLRPGI OBJ(&CURLIB/&NAME) SRCSTMF('&RELATIVEPATH') COMMIT(*NONE) OPTION(*EVENTF) DBGVIEW(*SOURCE) CLOSQLCSR(*ENDMOD) CVTCCSID(*JOB) COMPILEOPT('TGTCCSID(*JOB)') RPGPPOPT(*LVL2)"
   },
   {
-    "name": "Create RPGLE Module",
-    "command": "CRTRPGMOD MODULE(&CURLIB/&NAME) SRCSTMF('&RELATIVEPATH') OPTION(*EVENTF) DBGVIEW(*SOURCE) TGTCCSID(*JOB)",
-    "deployFirst": true,
+    "name": "Compilar Modulo SQLRPGLE (*MODULE)",
+    "type": "file",
     "environment": "ile",
-    "extensions": [
-      "RPGLE"
-    ]
+    "extensions": ["sqlrpgle"],
+    "deployFirst": true,
+    "command": "CRTSQLRPGI OBJ(&CURLIB/&NAME) SRCSTMF('&RELATIVEPATH') OBJTYPE(*MODULE) COMMIT(*NONE) OPTION(*EVENTF) DBGVIEW(*SOURCE) CLOSQLCSR(*ENDMOD) CVTCCSID(*JOB) COMPILEOPT('TGTCCSID(*JOB)') RPGPPOPT(*LVL2)"
   },
   {
-    "name": "Create SQLRPGLE Program",
-    "command": "CRTSQLRPGI OBJ(&CURLIB/&NAME) SRCSTMF('&RELATIVEPATH') OPTION(*EVENTF) DBGVIEW(*SOURCE) CLOSQLCSR(*ENDMOD) CVTCCSID(*JOB) COMPILEOPT('TGTCCSID(*JOB)') RPGPPOPT(*LVL2)",
-    "deployFirst": true,
+    "name": "Ejecutar Script SQL (RUNSQLSTM)",
+    "type": "file",
     "environment": "ile",
-    "extensions": [
-      "SQLRPGLE"
-    ]
-  },
-  {
-    "name": "Create SQLRPGLE Module",
-    "command": "CRTSQLRPGI OBJ(&CURLIB/&NAME) SRCSTMF('&RELATIVEPATH') OBJTYPE(*MODULE) OPTION(*EVENTF) DBGVIEW(*SOURCE) CLOSQLCSR(*ENDMOD) CVTCCSID(*JOB) COMPILEOPT('TGTCCSID(*JOB)') RPGPPOPT(*LVL2)",
-    "deployFirst": true,
-    "environment": "ile",
-    "extensions": [
-      "SQLRPGLE"
-    ]
-  },
-  {
     "extensions": [
       "SQL",
       "TABLE",
@@ -67,9 +62,7 @@
       "SQLALIAS",
       "SQLSEQ"
     ],
-    "name": "Run SQL Statements (RUNSQLSTM)",
-    "command": "RUNSQLSTM SRCSTMF('&FULLPATH') COMMIT(*NONE) NAMING(*SQL)",
     "deployFirst": true,
-    "environment": "ile"
+    "command": "RUNSQLSTM SRCSTMF('&RELATIVEPATH') COMMIT(*NONE) NAMING(*SQL)"
   }
 ]

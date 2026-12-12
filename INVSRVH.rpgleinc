@@ -1,0 +1,27 @@
+**free
+/if not defined(INVSRVH_LOADED)
+/define INVSRVH_LOADED
+
+dcl-c MAX_PRODUCTOS 3;
+
+dcl-ds t_producto qualified template;
+    codigo     int(10) inz(0);
+    nombre     varchar(30) inz('');
+    precio     packed(7:2) inz(0);
+    existencia int(5) inz(0);
+end-ds;
+
+dcl-pr invCalcularSubtotal packed(11:2) extproc('INVCALCULARSUBTOTAL');
+    prod likeds(t_producto) const;
+end-pr;
+
+dcl-pr invCalcularTotal packed(11:2) extproc('INVCALCULARTOTAL');
+    lista likeds(t_producto) dim(MAX_PRODUCTOS) const;
+end-pr;
+
+dcl-pr invAplicarDescuento packed(11:2) extproc('INVAPLICARDESCUENTO');
+    monto      packed(11:2) const;
+    porcentaje packed(5:2) const;
+end-pr;
+
+/endif
