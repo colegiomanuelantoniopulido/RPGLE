@@ -1,0 +1,11 @@
+**FREE
+
+dcl-ds t_producto qualified template;
+  codigo char(10);
+  precio packed(9:2);
+  stock  int(5);
+end-ds;
+
+dcl-pr calcularValorStock packed(11:2);
+  prod likeds(t_producto) const;
+end-pr;

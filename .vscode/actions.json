@@ -65,4 +65,28 @@
     "deployFirst": true,
     "command": "RUNSQLSTM SRCSTMF('&RELATIVEPATH') COMMIT(*NONE) NAMING(*SQL)"
   }
+  ,{
+    "name": "Crear Service Program (*SRVPGM EXPORT *ALL)",
+    "type": "file",
+    "environment": "ile",
+    "extensions": ["rpgle"],
+    "deployFirst": true,
+    "command": "CRTSRVPGM SRVPGM(&CURLIB/&NAME) MODULE(&CURLIB/&NAME) EXPORT(*ALL) ACTGRP(*CALLER)"
+  },
+  {
+    "name": "Enlazar Programa SQLRPGLE con INVSRV02 (*PGM)",
+    "type": "file",
+    "environment": "ile",
+    "extensions": ["sqlrpgle"],
+    "deployFirst": false,
+    "command": "CRTPGM PGM(&CURLIB/&NAME) MODULE(&CURLIB/&NAME) BNDSRVPGM((&CURLIB/INVSRV02))"
+  },
+   {
+    "name": "Enlazar Programa SQLRPGLE con INVSRV02 (*PGM)",
+    "type": "file",
+    "environment": "ile",
+    "extensions": ["sqlrpgle"],
+    "deployFirst": false,
+    "command": "CRTPGM PGM(&CURLIB/&NAME) MODULE(&CURLIB/&NAME) BNDSRVPGM((&CURLIB/INVSRV02)) ACTGRP(*NEW)"
+  }
 ]
