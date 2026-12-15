@@ -76,6 +76,18 @@ dcl-proc guardarProductoDB;
         VALUES (:wCodigo, :wNombre, :wPrecio, :wExistencia)
         WITH NONE;
 
+        // Si el código ya existe (-803), actualiza el registro existente
+        if sqlcode = -803;
+            exec sql
+                UPDATE JOSEGARCI1.PRODUCTOS
+                SET NOMBRE     = :wNombre,
+                   PRECIO     = :wPrecio,
+                   EXISTENCIA = :wExistencia,
+                   FECHA_REG  = CURRENT_TIMESTAMP
+                WHERE CODIGO     = :wCodigo
+                WITH NONE;
+        endif;
+
     // SQLSTATE '00000' significa inserción exitosa sin advertencias ni errores
     if sqlstate = '00000';
         return *on;
