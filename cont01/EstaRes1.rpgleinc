@@ -1,0 +1,13 @@
+**FREE
+
+dcl-ds t_monto qualified template;
+  mes char(10);
+  TotIngre packed(9:2);
+  TotEgre  packed(9:2);
+  salario packed(9:2);
+  impuesto packed(9:2);
+end-ds;
+
+dcl-pr calcularEstaRes packed(9:2);
+  monto likeds(t_monto) const;
+end-pr;

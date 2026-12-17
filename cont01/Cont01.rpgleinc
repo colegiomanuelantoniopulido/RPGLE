@@ -1,0 +1,19 @@
+**FREE
+
+// Plantilla para los datos de entrada
+dcl-ds t_monto qualified template;
+  mes char(15);
+  TotIngre packed(11:2);
+  TotEgre  packed(11:2);
+end-ds;
+
+// Plantilla para devolver ambos cálculos del SENIAT
+dcl-ds t_resultado qualified template;
+  seniat42 packed(11:2);
+  seniat33 packed(11:2);
+end-ds;
+
+// Prototipo del procedimiento en el Service Program
+dcl-pr calcularMesSeniat likeds(t_resultado);
+  monto likeds(t_monto) const;
+end-pr;
