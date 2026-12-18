@@ -1,8 +1,8 @@
 **free
 //ctl-opt dftactgrp(*no) actgrp(*new);
-ctl-opt dftactgrp(*no) actgrp(*new) option(*srcstmt:*nodebugio);
+ctl-opt option(*srcstmt:*nodebugio);
 
-/copy '/home/JOSEGARCI/rpgle_repo/cont01/Cont01.rpgleinc'
+/copy 'Cont01.rpgleinc'
 
 dcl-ds mimonto likeds(t_monto);
 dcl-ds miresultado likeds(t_resultado);

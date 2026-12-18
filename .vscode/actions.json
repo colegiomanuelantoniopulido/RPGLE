@@ -88,5 +88,13 @@
     "extensions": ["sqlrpgle"],
     "deployFirst": false,
     "command": "CRTPGM PGM(&CURLIB/&NAME) MODULE(&CURLIB/&NAME) BNDSRVPGM((&CURLIB/INVSRV02)) ACTGRP(*NEW)"
+  },
+    {
+    "name": "Compilar y Enlazar CONT01 + SRVPGM",
+    "type": "file",
+    "environment": "pase",
+    "extensions": ["sqlrpgle"],
+    "deployFirst": true,
+    "command": "setccsid 1252 /home/JOSEGARCI/rpgle_repo/cont01/*.rpgle* /home/JOSEGARCI/rpgle_repo/cont01/*.sqlrpgle && system \"CRTRPGMOD MODULE(&CURLIB/CALCULA1) SRCSTMF('/home/JOSEGARCI/rpgle_repo/cont01/Calcula1.rpgle') INCDIR('/home/JOSEGARCI/rpgle_repo/cont01') DBGVIEW(*SOURCE)\" && system \"CRTSRVPGM SRVPGM(&CURLIB/CALCULA1) MODULE(&CURLIB/CALCULA1) EXPORT(*ALL)\" && system \"CRTSQLRPGI OBJ(&CURLIB/CONT01) SRCSTMF('/home/JOSEGARCI/rpgle_repo/cont01/Cont01.sqlrpgle') OBJTYPE(*MODULE) RPGPPOPT(*LVL2) INCDIR('/home/JOSEGARCI/rpgle_repo/cont01') DBGVIEW(*SOURCE)\" && system \"CRTPGM PGM(&CURLIB/CONT01) MODULE(&CURLIB/CONT01) BNDSRVPGM((&CURLIB/CALCULA1)) ACTGRP(*NEW)\""
   }
 ]
