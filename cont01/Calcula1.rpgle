@@ -13,9 +13,9 @@ dcl-proc calcularMesSeniat export;
   // Inicializamos la estructura de resultado
   dcl-ds res likeds(t_resultado);
 
-  // Incremento del 10% sobre los montos recibidos
-  res.seniat42 = %dech(monto.TotIngre * 1.10 : 15 : 2);
-  res.seniat33 = %dech(monto.TotEgre  * 1.10 : 15 : 2);
+  // Incremento del 3% sobre los montos recibidos
+  res.seniat42 = %dech(monto.TotIngre * 1.03 : 15 : 2);
+  res.seniat33 = %dech(monto.TotEgre  * 1.03 : 15 : 2);
   
   return res;
 end-proc;
