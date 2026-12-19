@@ -13,16 +13,19 @@ dcl-s i int(5);
 
 // 1. Valores iniciales (Noviembre)  // --- LÓGICA PRINCIPAL ---
 mimonto.mes = 'NOVIEMBRE';
-mimonto.TotIngre = 29315.00;
-mimonto.TotEgre = 22180.00;
+mimonto.TotIngre = 60540.48;
+mimonto.TotEgre = 28733.79;
+mimonto.TotIn16 = 9686.47;
+mimonto.TotEg16 = 4597.40;
+mimonto.PagoIva = 5089.07;
 
 // Guardamos Noviembre como base inicial en Db2
 exec sql
-  insert into JOSEGARCI1.DBSQL02 (MES, SENIAT42, SENIAT33)
-  values (:mimonto.mes, :mimonto.TotIngre, :mimonto.TotEgre)
+  insert into JOSEGARCI1.DBSQL02 (MES, SENIAT42, SENIAT33, TotIn16, TotEg16, PagoIva)
+  values (:mimonto.mes, :mimonto.TotIngre, :mimonto.TotEgre, :mimonto.TotIn16, :mimonto.TotEg16, :mimonto.PagoIva)
   with none;
 
-// 2. Ciclo para los meses subsiguientes (+10% acumulado cada mes)
+// 2. Ciclo para los meses subsiguientes (+3% acumulado cada mes)
 for i = 1 to %elem(listaMeses);
   // Llamamos al Service Program pasando los valores del mes anterior
 
@@ -35,8 +38,8 @@ for i = 1 to %elem(listaMeses);
 
 // Insertamos el mes proyectado en la tabla Db2
   exec sql
-    insert into JOSEGARCI1.DBSQL02 (MES, SENIAT42, SENIAT33)
-    values (:mimonto.mes, :miresultado.seniat42, :miresultado.seniat33)
+    insert into JOSEGARCI1.DBSQL02 (MES, SENIAT42, SENIAT33, TotIn16, TotEg16, PagoIva)
+    values (:mimonto.mes, :miresultado.seniat42, :miresultado.seniat33, :miresultado.TotIn16, :miresultado.TotEg16, :miresultado.PagoIva)
     with none;
 endfor;
 
