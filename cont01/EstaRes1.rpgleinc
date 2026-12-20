@@ -1,13 +1,22 @@
-**FREE
+**free
 
 dcl-ds t_monto qualified template;
-  mes char(10);
-  TotIngre packed(9:2);
-  TotEgre  packed(9:2);
-  salario packed(9:2);
-  impuesto packed(9:2);
+  mes      char(15);
+  Ingre    packed(15:2);
+  Impue    packed(15:2);
+  TotIngre packed(15:2);
+  TotImpue packed(15:2);
 end-ds;
 
-dcl-pr calcularEstaRes packed(9:2);
+dcl-ds t_resultado qualified template;
+  TotIngre packed(15:2);
+  TotImpue packed(15:2);
+end-ds;
+
+dcl-pr calcularTotales likeds(t_resultado);
   monto likeds(t_monto) const;
+end-pr;
+
+dcl-pr pedirDecimal packed(15:2);
+  etiqueta char(30) const;
 end-pr;
