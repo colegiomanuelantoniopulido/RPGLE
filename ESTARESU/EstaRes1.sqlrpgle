@@ -1,7 +1,7 @@
 **free
 ctl-opt option(*srcstmt:*nodebugio);
 
-/copy 'EstaRes1.rpgleinc'
+/copy /home/JOSEGARCI/rpgle_repo/ESTARESU/EstaRes1.rpgleinc
 
 dcl-ds mimonto likeds(t_monto);
 dcl-ds miresultado likeds(t_resultado);

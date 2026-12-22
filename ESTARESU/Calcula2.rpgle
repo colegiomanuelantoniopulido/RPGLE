@@ -1,7 +1,7 @@
 **free
 ctl-opt nomain;
 
-/copy 'EstaRes1.rpgleinc'
+/copy /home/JOSEGARCI/rpgle_repo/ESTARESU/EstaRes1.rpgleinc
 
 dcl-proc calcularTotales export;
   dcl-pi *n likeds(t_resultado);
