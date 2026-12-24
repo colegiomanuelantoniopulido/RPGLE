@@ -3,14 +3,20 @@
 dcl-ds t_monto qualified template;
   mes      char(15);
   Ingre    packed(15:2);
+  Egre     packed(15:2);
   Impue    packed(15:2);
+  Salar    packed(15:2);
   TotIngre packed(15:2);
+  TotEgre  packed(15:2);
   TotImpue packed(15:2);
+  TotSalar packed(15:2);
 end-ds;
 
 dcl-ds t_resultado qualified template;
   TotIngre packed(15:2);
+  TotEgre  packed(15:2);
   TotImpue packed(15:2);
+  TotSalar packed(15:2);
 end-ds;
 
 dcl-pr calcularTotales likeds(t_resultado);

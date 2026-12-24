@@ -11,7 +11,9 @@ dcl-proc calcularTotales export;
   dcl-ds res likeds(t_resultado);
 
   res.TotIngre = %dech(monto.TotIngre + monto.Ingre : 15 : 2);
+  res.TotEgre  = %dech(monto.TotEgre + monto.Egre : 15 : 2);
   res.TotImpue = %dech(monto.TotImpue + monto.Impue : 15 : 2);
+  res.TotSalar = %dech(monto.TotSalar + monto.Salar : 15 : 2);
 
   return res;
 end-proc;

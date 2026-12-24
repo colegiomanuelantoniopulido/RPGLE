@@ -1,0 +1,39 @@
+**free
+
+dcl-ds t_monto qualified template;
+  ano      packed(4:0); inz(2026);
+  islr703venta packed(11:2); inz(0);
+  islr711TotIn packed(11:2); inz(0);
+  islr712InvIn packed(11:2); inz(0);
+  islr713ComNe packed(11:2); inz(0);
+  islr715TotCo packed(11:2); inz(0);
+  islr716TotMe packed(11:2); inz(0);
+  islr717InvFi packed(11:2); inz(0);
+  islr718CosVe packed(11:2); inz(0);
+  islr735Salar packed(11:2); inz(0);
+  islr737TriPa packed(11:2); inz(0);
+  islr741DeAmo packed(11:2); inz(0);
+  islr743TotGa packed(11:2); inz(0);
+  islr734ToCoV packed(11:2); inz(0);
+  islr942UtiEj packed(11:2); inz(0);
+  islr442TotPa packed(11:2); inz(0);
+end-ds;
+
+dcl-ds t_resultado qualified template;
+    islr711TotIn packed(11:2);
+    islr715TotCo packed(11:2);
+    islr716TotMe packed(11:2);
+    islr718CosVe packed(11:2);
+    islr743TotGa packed(11:2);
+    islr734ToCoV packed(11:2);
+    islr942UtiEj packed(11:2);
+    islr442TotPa packed(11:2);  
+end-ds;
+
+dcl-pr calcularTotales likeds(t_resultado);
+  monto likeds(t_monto) const;
+end-pr;
+
+dcl-pr pedirDecimal packed(11:2);
+  etiqueta char(30) const;
+end-pr;
