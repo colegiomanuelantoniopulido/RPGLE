@@ -3,7 +3,7 @@ ctl-opt dftactgrp(*no) actgrp(*new)
         bnddir('JOSEGARCI1/INVBNDDIR')
         option(*srcstmt: *nodebugio);
 
-/copy 'INVSRVH.rpgleinc'
+/copy /home/JOSEGARCI1/Inventario/INVSRVH.rpgleinc
 
 dcl-ds productos likeds(t_producto) dim(MAX_PRODUCTOS) inz(*likeds);
 dcl-s totalBruto packed(11:2) inz(0);

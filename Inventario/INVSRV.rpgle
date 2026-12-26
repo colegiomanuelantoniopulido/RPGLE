@@ -1,7 +1,7 @@
 **free
 ctl-opt nomain option(*srcstmt: *nodebugio);
 
-/copy 'INVSRVH.rpgleinc'
+/copy /home/JOSEGARCI1/Inventario/INVSRVH.rpgleinc
 
 dcl-proc invCalcularSubtotal export;
     dcl-pi *n packed(11:2);
