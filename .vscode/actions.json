@@ -24,6 +24,14 @@
     "command": "CRTSRVPGM SRVPGM(&CURLIB/&NAME) MODULE(&CURLIB/&NAME) EXPORT(*SRCFILE) SRCSTMF('&RELATIVEPATH') ACTGRP(*CALLER)"
   },
   {
+    "name": "Crear Service Program (*SRVPGM EXPORT *ALL)",
+    "type": "file",
+    "environment": "ile",
+    "extensions": ["rpgle"],
+    "deployFirst": true,
+    "command": "CRTSRVPGM SRVPGM(&CURLIB/&NAME) MODULE(&CURLIB/&NAME) EXPORT(*ALL) ACTGRP(*CALLER)"
+  },
+  {
     "name": "Subir y Compilar CLLE (pub400)",
     "type": "file",
     "environment": "ile",
@@ -64,14 +72,6 @@
     ],
     "deployFirst": true,
     "command": "RUNSQLSTM SRCSTMF('&RELATIVEPATH') COMMIT(*NONE) NAMING(*SQL)"
-  }
-  ,{
-    "name": "Crear Service Program (*SRVPGM EXPORT *ALL)",
-    "type": "file",
-    "environment": "ile",
-    "extensions": ["rpgle"],
-    "deployFirst": true,
-    "command": "CRTSRVPGM SRVPGM(&CURLIB/&NAME) MODULE(&CURLIB/&NAME) EXPORT(*ALL) ACTGRP(*CALLER)"
   },
   {
     "name": "Enlazar Programa SQLRPGLE con INVSRV02 (*PGM)",
@@ -79,22 +79,30 @@
     "environment": "ile",
     "extensions": ["sqlrpgle"],
     "deployFirst": false,
-    "command": "CRTPGM PGM(&CURLIB/&NAME) MODULE(&CURLIB/&NAME) BNDSRVPGM((&CURLIB/INVSRV02))"
+    "command": "CRTPGM PGM(&CURLIB/&NAME) MODULE(&CURLIB/&NAME) BNDSRVPGM((&CURLIB/INVSRV02)) ACTGRP(*NEW)"
   },
-   {
-    "name": "Enlazar Programa SQLRPGLE con INVSRV02 (*PGM)",
+  {
+    "name": "Enlazar Programa SQLRPGLE con CALCULA3 (*PGM)",
     "type": "file",
     "environment": "ile",
     "extensions": ["sqlrpgle"],
     "deployFirst": false,
-    "command": "CRTPGM PGM(&CURLIB/&NAME) MODULE(&CURLIB/&NAME) BNDSRVPGM((&CURLIB/INVSRV02)) ACTGRP(*NEW)"
+    "command": "CRTPGM PGM(&CURLIB/&NAME) MODULE(&CURLIB/&NAME) BNDSRVPGM((&CURLIB/CALCULA3)) ACTGRP(*NEW)"
   },
-    {
+  {
     "name": "Compilar y Enlazar CONT01 + SRVPGM",
     "type": "file",
     "environment": "pase",
     "extensions": ["sqlrpgle"],
     "deployFirst": true,
     "command": "setccsid 1252 /home/JOSEGARCI/rpgle_repo/cont01/*.rpgle* /home/JOSEGARCI/rpgle_repo/cont01/*.sqlrpgle && system \"CRTRPGMOD MODULE(&CURLIB/CALCULA1) SRCSTMF('/home/JOSEGARCI/rpgle_repo/cont01/Calcula1.rpgle') INCDIR('/home/JOSEGARCI/rpgle_repo/cont01') DBGVIEW(*SOURCE)\" && system \"CRTSRVPGM SRVPGM(&CURLIB/CALCULA1) MODULE(&CURLIB/CALCULA1) EXPORT(*ALL)\" && system \"CRTSQLRPGI OBJ(&CURLIB/CONT01) SRCSTMF('/home/JOSEGARCI/rpgle_repo/cont01/Cont01.sqlrpgle') OBJTYPE(*MODULE) RPGPPOPT(*LVL2) INCDIR('/home/JOSEGARCI/rpgle_repo/cont01') DBGVIEW(*SOURCE)\" && system \"CRTPGM PGM(&CURLIB/CONT01) MODULE(&CURLIB/CONT01) BNDSRVPGM((&CURLIB/CALCULA1)) ACTGRP(*NEW)\""
+  },
+  {
+    "name": "Compilar y Enlazar ISLR + CALCULA3",
+    "type": "file",
+    "environment": "pase",
+    "extensions": ["sqlrpgle"],
+    "deployFirst": true,
+    "command": "setccsid 1252 /home/JOSEGARCI/rpgle_repo/ISLR/*.rpgle* /home/JOSEGARCI/rpgle_repo/ISLR/*.sqlrpgle && system \"CRTRPGMOD MODULE(&CURLIB/CALCULA3) SRCSTMF('/home/JOSEGARCI/rpgle_repo/ISLR/Calcula3.rpgle') INCDIR('/home/JOSEGARCI/rpgle_repo/ISLR') DBGVIEW(*SOURCE)\" && system \"CRTSRVPGM SRVPGM(&CURLIB/CALCULA3) MODULE(&CURLIB/CALCULA3) EXPORT(*ALL)\" && system \"CRTSQLRPGI OBJ(&CURLIB/ISLR) SRCSTMF('/home/JOSEGARCI/rpgle_repo/ISLR/Islr.sqlrpgle') OBJTYPE(*MODULE) RPGPPOPT(*LVL2) INCDIR('/home/JOSEGARCI/rpgle_repo/ISLR') DBGVIEW(*SOURCE)\" && system \"CRTPGM PGM(&CURLIB/ISLR) MODULE(&CURLIB/ISLR) BNDSRVPGM((&CURLIB/CALCULA3)) ACTGRP(*NEW)\""
   }
 ]

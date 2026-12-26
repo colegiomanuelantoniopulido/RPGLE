@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Reporte SENIAT IBM i - JOSEGARCI1</title>
+  <style>
+    body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f6f9; margin: 0; padding: 30px; color: #333; }
+    .container { max-width: 900px; margin: auto; }
+    .card { background: #fff; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 25px 30px; margin-bottom: 20px; }
+    .header-flex { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 15px; }
+    h1 { color: #0056b3; margin: 0; font-size: 24px; }
+    h2 { color: #0056b3; margin: 0; font-size: 20px; }
+    button { background: #fff; border: 1px solid #ccc; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; color: #333; }
+    button:hover { background: #f0f4f8; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th { background-color: #f1f5f9; color: #1e293b; text-align: left; padding: 12px; font-size: 14px; border-bottom: 2px solid #e2e8f0; }
+    td { padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+    tr:hover { background-color: #f8fafc; }
+    th.num, td.num { text-align: right; font-weight: 600; }
+    .status { font-size: 13px; color: #64748b; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>Consulta de Cálculos SENIAT IBM i (Db2)</h1>
+      <p class="status" id="estado">Conectando a JOSEGARCI1.DBSQL02...</p>
+    </div>
+
+    <div class="card">
+      <div class="header-flex">
+        <h2>Registros en JOSEGARCI1.DBSQL02</h2>
+        <button onclick="cargarDatos()">↻ Actualizar</button>
+      </div>
+      <table>
+        <thead id="tabla-head"></thead>
+        <tbody id="tabla-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    async function cargarDatos() {
+      const estado = document.getElementById('estado');
+      const thead = document.getElementById('tabla-head');
+      const tbody = document.getElementById('tabla-body');
+      estado.textContent = 'Consultando Db2...';
+
+      try {
+        const res = await fetch('http://localhost:8086/api/dbsql02');
+        if (!res.ok) throw new Error('Error HTTP ' + res.status);
+        const datos = await res.json();
+
+        if (!datos.length) {
+          estado.textContent = 'La tabla JOSEGARCI1.DBSQL02 está vacía.';
+          tbody.innerHTML = '';
+          return;
+        }
+
+        const columnas = Object.keys(datos[0]);
+        thead.innerHTML = '<tr>' + columnas.map(col => {
+          const esColNumerica = col !== 'MES';
+          return `<th class="${esColNumerica ? 'num' : ''}">${col}</th>`;
+        }).join('') + '</tr>';
+
+        tbody.innerHTML = datos.map(fila => {
+          return '<tr>' + columnas.map(col => {
+            const val = fila[col];
+            const esNumero = !isNaN(parseFloat(val)) && isFinite(val) && col !== 'MES';
+            const texto = esNumero
+              ? 'Bs. ' + Number(val).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+              : val;
+            return `<td class="${esNumero ? 'num' : ''}">${texto}</td>`;
+          }).join('') + '</tr>';
+        }).join('');
+
+        estado.textContent = `Conectado — ${datos.length} registros cargados.`;
+      } catch (err) {
+        estado.textContent = 'Error de conexión: verifica que el túnel SSH (puerto 8086) y API_SENIAT estén activos.';
+        console.error(err);
+      }
+    }
+
+    cargarDatos();
+  </script>
+</body>
+</html>

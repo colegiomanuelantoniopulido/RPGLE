@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Editor Db2 - JOSEGARCI1</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #222; }
+    .header { display: flex; justify-content: space-between; align-items: center; background: #1e293b; color: #fff; padding: 15px 20px; border-radius: 8px; }
+    .header h1 { margin: 0; font-size: 1.2rem; }
+    button { cursor: pointer; border: none; border-radius: 5px; padding: 8px 14px; font-weight: 600; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-secondary { background: #64748b; color: #fff; }
+    .btn-purple { background: #7c3aed; color: #fff; }
+    .btn-warning { background: #d97706; color: #fff; }
+    table { width: 100%; border-collapse: collapse; background: #fff; margin-top: 20px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    th.num { text-align: right; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    input.cell-edit { width: 100%; box-sizing: border-box; padding: 5px; border: 1px solid #94a3b8; border-radius: 4px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); display: flex; align-items: center; justify-content: center; }
+    .modal { background: #fff; padding: 24px; border-radius: 10px; width: 340px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+    .modal h2 { margin-top: 0; font-size: 1.1rem; }
+    .modal input { width: 100%; padding: 8px; margin: 10px 0 16px; border: 1px solid #cbd5e1; border-radius: 5px; box-sizing: border-box; }
+    .toolbar { margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Librería JOSEGARCI1 | Tabla: <span id="nombreTablaActivo">---</span></h1>
+    <button class="btn-secondary" onclick="abrirModal()">Cambiar Tabla</button>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn-success" onclick="agregarFila()">+ Nuevo Registro</button>
+    <button class="btn-primary" onclick="cargarDatos()">↻ Recargar</button>
+    <button class="btn-purple" onclick="actualizarSrvPgm()">⚙ Actualizar SRVPGM</button>
+    <button class="btn-danger" onclick="vaciarTabla()">🗑 Vaciar Tabla</button>
+    <button class="btn-warning" onclick="ejecutarCont01()">▶ Ejecutar CONT01</button>
+  </div>
+
+  <div id="contenedorTabla"></div>
+
+  <div id="modalTabla" class="modal-backdrop">
+    <div class="modal">
+      <h2>¿Qué tabla deseas editar?</h2>
+      <p style="font-size: 0.9rem; color: #475569;">Escribe o selecciona <b>DBSQL01</b> o <b>DBSQL02</b>:</p>
+      <input type="text" id="inputTabla" list="listaTablas" placeholder="Ej. DBSQL02" autofocus>
+      <datalist id="listaTablas">
+        <option value="DBSQL01">
+        <option value="DBSQL02">
+      </datalist>
+      <button class="btn-primary" style="width: 100%;" onclick="seleccionarTabla()">Cargar Tabla</button>
+    </div>
+  </div>
+
+  <script>
+    const API_ROOT = 'http://localhost:8086/api';
+    const API_BASE = `${API_ROOT}/tabla`;
+    let tablaActual = '';
+    let columnas = [];
+
+    function abrirModal() {
+      document.getElementById('modalTabla').style.display = 'flex';
+      document.getElementById('inputTabla').focus();
+    }
+
+    function seleccionarTabla() {
+      const val = document.getElementById('inputTabla').value.trim().toUpperCase();
+      if (!val) return alert('Por favor ingresa el nombre de la tabla.');
+      tablaActual = val;
+      document.getElementById('nombreTablaActivo').textContent = tablaActual;
+      document.getElementById('modalTabla').style.display = 'none';
+      cargarDatos();
+    }
+
+    document.getElementById('inputTabla').addEventListener('keydown', e => {
+      if (e.key === 'Enter') seleccionarTabla();
+    });
+
+    async function actualizarSrvPgm() {
+      if (!confirm('¿Actualizar el programa de servicio JOSEGARCI1/CALCULA1?')) return;
+      try {
+        const res = await fetch(`${API_ROOT}/updsrvpgm`, { method: 'POST' });
+        const data = await res.json();
+        if (res.ok) alert(`Éxito:\n${data.mensaje}`);
+        else alert(`Error al actualizar SRVPGM:\n${data.error}`);
+      } catch (err) {
+        alert(`Error de conexión: ${err.message}`);
+      }
+    }
+
+    async function vaciarTabla() {
+      if (!tablaActual) return alert('Primero selecciona una tabla.');
+      if (!confirm(`⚠️ ATENCIÓN: Se eliminarán TODOS los registros de ${tablaActual}.\n¿Deseas continuar?`)) return;
+      try {
+        const res = await fetch(`${API_ROOT}/vaciar/${tablaActual}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (res.ok) {
+          alert(`Tabla ${tablaActual} vaciada correctamente.`);
+          cargarDatos();
+        } else {
+          alert(`Error al vaciar tabla:\n${data.error}`);
+        }
+      } catch (err) {
+        alert(`Error de conexión: ${err.message}`);
+      }
+    }
+    async function ejecutarCont01() {
+      if (!confirm('¿Ejecutar el programa JOSEGARCI1/CONT01?')) return;
+      try {
+        const res = await fetch(`${API_ROOT}/ejecutar-cont01`, { method: 'POST' });
+        const data = await res.json();
+        if (res.ok) {
+          alert(`Éxito:\n${data.mensaje}`);
+          if (tablaActual) cargarDatos();
+        } else {
+          alert(`Error al ejecutar CONT01:\n${data.error}`);
+        }
+      } catch (err) {
+        alert(`Error de conexión: ${err.message}`);
+      }
+    }
+
+
+    async function cargarDatos() {
+      const cont = document.getElementById('contenedorTabla');
+      cont.innerHTML = '<p>Cargando registros...</p>';
+      try {
+        const res = await fetch(`${API_BASE}/${tablaActual}`);
+        const datos = await res.json();
+        if (!res.ok) throw new Error(datos.error || 'Error al consultar la API');
+
+        if (datos.length === 0) {
+          cont.innerHTML = '<p>La tabla está vacía. Usa "+ Nuevo Registro" para insertar datos.</p>';
+          return;
+        }
+
+        columnas = Object.keys(datos[0]).filter(c => c !== 'RRN');
+        renderizarTabla(datos);
+      } catch (err) {
+        cont.innerHTML = `<p style="color:#dc2626;"><b>Error de conexión:</b> ${err.message}. Verifica que el túnel SSH (puerto 8086) y la API estén activos.</p>`;
+      }
+    }
+
+    function renderizarTabla(datos) {
+      const esColumnaNum = {};
+      columnas.forEach(col => {
+        const muestra = datos.find(f => f[col] !== null && f[col] !== '')?.[col];
+        esColumnaNum[col] = muestra !== undefined && (typeof muestra === 'number' || (!isNaN(muestra) && String(muestra).trim() !== ''));
+      });
+
+      let html = '<table><thead><tr><th>RRN</th>';
+      columnas.forEach(c => {
+        html += `<th class="${esColumnaNum[c] ? 'num' : ''}">${c}</th>`;
+      });
+      html += '<th>Acciones</th></tr></thead><tbody>';
+
+      datos.forEach(fila => {
+        html += `<tr data-rrn="${fila.RRN}"><td><b>${fila.RRN}</b></td>`;
+        columnas.forEach(col => {
+          const val = fila[col] ?? '';
+          html += `<td class="${esColumnaNum[col] ? 'num' : ''}" data-col="${col}">${val}</td>`;
+        });
+        html += `<td>
+          <button class="btn-primary" onclick="activarEdicion(this)">Editar</button>
+          <button class="btn-danger" onclick="eliminarFila(${fila.RRN})">Borrar</button>
+        </td></tr>`;
+      });
+
+      html += '</tbody></table>';
+      document.getElementById('contenedorTabla').innerHTML = html;
+    }
+
+    function activarEdicion(btn) {
+      const tr = btn.closest('tr');
+      const rrn = tr.dataset.rrn;
+      tr.querySelectorAll('td[data-col]').forEach(td => {
+        const val = td.textContent;
+        td.innerHTML = `<input class="cell-edit" value="${val}">`;
+      });
+      btn.textContent = 'Guardar';
+      btn.className = 'btn-success';
+      btn.onclick = () => guardarEdicion(tr, rrn);
+    }
+
+    async function guardarEdicion(tr, rrn) {
+      const payload = {};
+      tr.querySelectorAll('td[data-col]').forEach(td => {
+        payload[td.dataset.col] = td.querySelector('input').value;
+      });
+      const res = await fetch(`${API_BASE}/${tablaActual}/${rrn}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) cargarDatos();
+      else alert('Error al actualizar el registro');
+    }
+
+    async function eliminarFila(rrn) {
+      if (!confirm(`¿Seguro que deseas eliminar el registro RRN ${rrn}?`)) return;
+      const res = await fetch(`${API_BASE}/${tablaActual}/${rrn}`, { method: 'DELETE' });
+      if (res.ok) cargarDatos();
+      else alert('Error al eliminar el registro');
+    }
+
+    function agregarFila() {
+      if (columnas.length === 0) return alert('Primero carga una tabla que tenga al menos una columna visible.');
+      const tbody = document.querySelector('tbody');
+      const tr = document.createElement('tr');
+      let cells = '<td><i>Nuevo</i></td>';
+      columnas.forEach(c => {
+        cells += `<td data-col="${c}"><input class="cell-edit" placeholder="${c}"></td>`;
+      });
+      cells += `<td>
+        <button class="btn-success" onclick="guardarNuevo(this)">Insertar</button>
+        <button class="btn-secondary" onclick="cargarDatos()">Cancelar</button>
+      </td>`;
+      tr.innerHTML = cells;
+      tbody.prepend(tr);
+    }
+
+    async function guardarNuevo(btn) {
+      const tr = btn.closest('tr');
+      const payload = {};
+      tr.querySelectorAll('td[data-col]').forEach(td => {
+        payload[td.dataset.col] = td.querySelector('input').value;
+      });
+      const res = await fetch(`${API_BASE}/${tablaActual}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) cargarDatos();
+      else alert('Error al insertar el registro');
+    }
+  </script>
+</body>
+</html>

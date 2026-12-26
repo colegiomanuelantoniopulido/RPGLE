@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventario IBM i - JOSEGARCI1</title>
+  <style>
+    :root {
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #161616;
+      --border: #dfe3e8;
+      --success-bg: #defbe6;
+      --success-text: #0e6027;
+      --error-bg: #fff1f1;
+      --error-text: #a2191f;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 2rem;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 1.5rem;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+    h1, h2 {
+      margin-top: 0;
+      color: #002d9c;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      align-items: end;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+    input {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid #c6c6c6;
+      border-radius: 6px;
+      box-sizing: border-box;
+      font-size: 0.95rem;
+    }
+    button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.68rem 1.2rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    button:hover {
+      background-color: var(--primary-hover);
+    }
+    button.secondary {
+      background-color: #e0e0e0;
+      color: #161616;
+    }
+    button.secondary:hover {
+      background-color: #cacaca;
+    }
+    .alerta {
+      margin-top: 1rem;
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      display: none;
+      font-weight: 500;
+    }
+    .alerta.ok {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+    .alerta.err {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background-color: #eef4ff;
+      color: #002d9c;
+      font-weight: 600;
+    }
+    td.num, th.num {
+      text-align: right;
+    }
+    tfoot td {
+      font-weight: 700;
+      font-size: 1.05rem;
+      background-color: #f8f9fa;
+      border-top: 2px solid #0f62fe;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Formulario de registro -->
+    <div class="card">
+      <h1>Sistema de Inventario IBM i (Db2)</h1>
+      <form id="formProducto" class="form-grid">
+        <div>
+          <label for="codigo">Código</label>
+          <input type="number" id="codigo" required min="1" placeholder="Ej. 206" />
+        </div>
+        <div>
+          <label for="nombre">Nombre del Producto</label>
+          <input type="text" id="nombre" required maxlength="30" placeholder="Ej. Teclado Mecánico" />
+        </div>
+        <div>
+          <label for="precio">Precio Unitario ($)</label>
+          <input type="number" id="precio" required step="0.01" min="0.01" placeholder="0.00" />
+        </div>
+        <div>
+          <label for="existencia">Existencia</label>
+          <input type="number" id="existencia" required min="0" placeholder="0" />
+        </div>
+        <div>
+          <button type="submit">Guardar en IBM i</button>
+        </div>
+      </form>
+      <div id="mensaje" class="alerta"></div>
+    </div>
+
+    <!-- Tabla dinámica en tiempo real -->
+    <div class="card">
+      <div class="table-header">
+        <h2 style="margin:0;">Existencias en JOSEGARCI1.PRODUCTOS</h2>
+        <button type="button" class="secondary" onclick="cargarProductos()">↻ Actualizar</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Producto</th>
+            <th class="num">Precio</th>
+            <th class="num">Existencia</th>
+            <th class="num">Subtotal</th>
+            <th>Registro</th>
+          </tr>
+        </thead>
+        <tbody id="tablaCuerpo">
+          <tr>
+            <td colspan="6" style="text-align:center;">Cargando datos desde Db2...</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="4" class="num">TOTAL GENERAL INVENTARIO:</td>
+            <td class="num" id="totalGeneral">$0.00</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:8085/api/productos';
+    const formatoMoneda = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD'
+    });
+
+    function mostrarMensaje(texto, esExito) {
+      const div = document.getElementById('mensaje');
+      div.textContent = texto;
+      div.className = 'alerta ' + (esExito ? 'ok' : 'err');
+    }
+
+    async function cargarProductos() {
+      const tbody = document.getElementById('tablaCuerpo');
+      const totalEl = document.getElementById('totalGeneral');
+
+      try {
+        const resp = await fetch(API_URL);
+        const data = await resp.json();
+
+        if (!data.ok) {
+          tbody.innerHTML = `<tr><td colspan="6" style="color:red;">${data.mensaje}</td></tr>`;
+          return;
+        }
+
+        if (data.productos.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No hay productos registrados en Db2.</td></tr>`;
+          totalEl.textContent = '$0.00';
+          return;
+        }
+
+        let totalGeneral = 0;
+        tbody.innerHTML = '';
+
+        data.productos.forEach(prod => {
+          const subtotal = prod.precio * prod.existencia;
+          totalGeneral += subtotal;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><strong>${prod.codigo}</strong></td>
+            <td>${prod.nombre}</td>
+            <td class="num">${formatoMoneda.format(prod.precio)}</td>
+            <td class="num">${prod.existencia}</td>
+            <td class="num"><strong>${formatoMoneda.format(subtotal)}</strong></td>
+            <td>${prod.fecha_reg || '-'}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        totalEl.textContent = formatoMoneda.format(totalGeneral);
+      } catch (error) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:red; text-align:center;">Error de conexión con localhost:8085. Verifica que el túnel SSH y API_INV04 estén activos.</td></tr>`;
+      }
+    }
+
+    document.getElementById('formProducto').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        codigo: parseInt(document.getElementById('codigo').value, 10),
+        nombre: document.getElementById('nombre').value.trim(),
+        precio: parseFloat(document.getElementById('precio').value),
+        existencia: parseInt(document.getElementById('existencia').value, 10)
+      };
+
+      try {
+        const resp = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+
+        mostrarMensaje(data.mensaje, data.ok);
+
+        if (data.ok) {
+          document.getElementById('formProducto').reset();
+          await cargarProductos(); // Refresca la tabla automáticamente
+        }
+      } catch (error) {
+        mostrarMensaje('No se pudo conectar con la API en el puerto 8085.', false);
+      }
+    });
+
+    // Cargar tabla al abrir la página
+    cargarProductos();
+  </script>
+</body>
+</html>

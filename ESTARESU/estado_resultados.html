@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Estado de Resultados - CREMA y PULIDO</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #222; }
+    .header { display: flex; justify-content: space-between; align-items: center; background: #0f172a; color: #fff; padding: 15px 20px; border-radius: 8px; flex-wrap: wrap; gap: 10px; }
+    .header-left { display: flex; align-items: center; gap: 15px; }
+    .header h1 { margin: 0; font-size: 1.2rem; }
+    .empresa-select { background: #1e293b; color: #38bdf8; border: 2px solid #38bdf8; font-weight: 700; padding: 6px 12px; border-radius: 6px; font-size: 1rem; width: auto; cursor: pointer; }
+    .form-card { background: #fff; padding: 16px 20px; border-radius: 8px; margin-top: 15px; display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 0.85rem; font-weight: 700; color: #334155; }
+    select, input { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.95rem; width: 140px; }
+    button { cursor: pointer; border: none; border-radius: 5px; padding: 9px 15px; font-weight: 600; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    table { width: 100%; border-collapse: collapse; background: #fff; margin-top: 20px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,0.08); font-size: 0.9rem; }
+    th, td { padding: 10px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; }
+    th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-left">
+      <h1>Estado de Resultados | Empresa:</h1>
+      <select id="empresaActiva" class="empresa-select" onchange="cargarDatos()">
+        <option value="CREMA">CREMA</option>
+        <option value="PULIDO">PULIDO</option>
+      </select>
+    </div>
+    <div>
+      <button class="btn-primary" onclick="cargarDatos()">↻ Recargar</button>
+      <button class="btn-danger" onclick="vaciarTabla()">🗑 Vaciar Empresa</button>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <div class="field">
+      <label for="mes">Mes</label>
+      <select id="mes">
+        <option>ENERO</option><option>FEBRERO</option><option>MARZO</option>
+        <option>ABRIL</option><option>MAYO</option><option>JUNIO</option>
+        <option>JULIO</option><option>AGOSTO</option><option>SEPTIEMBRE</option>
+        <option>OCTUBRE</option><option>NOVIEMBRE</option><option>DICIEMBRE</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="ingre">Ingresos</label>
+      <input type="number" id="ingre" step="0.01" min="0" placeholder="0.00">
+    </div>
+    <div class="field">
+      <label for="egre">Egresos</label>
+      <input type="number" id="egre" step="0.01" min="0" placeholder="0.00">
+    </div>
+    <div class="field">
+      <label for="impue">Impuestos</label>
+      <input type="number" id="impue" step="0.01" min="0" placeholder="0.00">
+    </div>
+    <div class="field">
+      <label for="salar">Salarios</label>
+      <input type="number" id="salar" step="0.01" min="0" placeholder="0.00">
+    </div>
+    <button class="btn-success" onclick="agregarMes()">+ Guardar Mes</button>
+  </div>
+
+  <div id="contenedorTabla"></div>
+
+  <script>
+    const API_ROOT = 'http://localhost:8087/api';
+
+    function getEmpresa() {
+      return document.getElementById('empresaActiva').value;
+    }
+
+    async function cargarDatos() {
+      const empresa = getEmpresa();
+      const cont = document.getElementById('contenedorTabla');
+      try {
+        const res = await fetch(`${API_ROOT}/dbsql03?empresa=${empresa}`);
+        const datos = await res.json();
+        if (!res.ok) throw new Error(datos.error);
+
+        if (datos.length === 0) {
+          cont.innerHTML = `<p>La empresa <b>${empresa}</b> aún no tiene registros en DBSQL03. Ingresa el primer mes arriba.</p>`;
+          document.getElementById('mes').selectedIndex = 0;
+          return;
+        }
+
+        let html = `<table><thead><tr>
+          <th>RRN</th><th>EMPRESA</th><th>MES</th>
+          <th class="num">INGRE</th><th class="num">EGRE</th><th class="num">IMPUE</th><th class="num">SALAR</th>
+          <th class="num">TOTINGRE</th><th class="num">TOTEGRE</th><th class="num">TOTIMPUE</th><th class="num">TOTSALAR</th>
+          <th>Acción</th>
+        </tr></thead><tbody>`;
+
+        datos.forEach(f => {
+          html += `<tr>
+            <td><b>${f.RRN}</b></td>
+            <td><b>${f.EMPRESA}</b></td>
+            <td>${f.MES}</td>
+            <td class="num">${Number(f.INGRE).toFixed(2)}</td>
+            <td class="num">${Number(f.EGRE || 0).toFixed(2)}</td>
+            <td class="num">${Number(f.IMPUE).toFixed(2)}</td>
+            <td class="num">${Number(f.SALAR || 0).toFixed(2)}</td>
+            <td class="num"><b>${Number(f.TOTINGRE).toFixed(2)}</b></td>
+            <td class="num"><b>${Number(f.TOTEGRE || 0).toFixed(2)}</b></td>
+            <td class="num"><b>${Number(f.TOTIMPUE).toFixed(2)}</b></td>
+            <td class="num"><b>${Number(f.TOTSALAR || 0).toFixed(2)}</b></td>
+            <td><button class="btn-danger" onclick="eliminarFila(${f.RRN})">Borrar</button></td>
+          </tr>`;
+        });
+        html += '</tbody></table>';
+        cont.innerHTML = html;
+
+        const sel = document.getElementById('mes');
+        if (datos.length < sel.options.length) sel.selectedIndex = datos.length;
+      } catch (err) {
+        cont.innerHTML = `<p style="color:#dc2626;"><b>Error de conexión:</b> ${err.message}. Verifica el túnel SSH en puerto 8087.</p>`;
+      }
+    }
+
+    async function agregarMes() {
+      const empresa = getEmpresa();
+      const mes = document.getElementById('mes').value;
+      const ingre = parseFloat(document.getElementById('ingre').value);
+      const egre = parseFloat(document.getElementById('egre').value);
+      const impue = parseFloat(document.getElementById('impue').value);
+      const salar = parseFloat(document.getElementById('salar').value);
+
+      if ([ingre, egre, impue, salar].some(v => isNaN(v) || v < 0)) {
+        return alert('Ingresa montos válidos mayores o iguales a 0 en todos los campos.');
+      }
+
+      const res = await fetch(`${API_ROOT}/dbsql03`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ EMPRESA: empresa, MES: mes, INGRE: ingre, EGRE: egre, IMPUE: impue, SALAR: salar })
+      });
+      if (res.ok) {
+        ['ingre', 'egre', 'impue', 'salar'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('ingre').focus();
+        cargarDatos();
+      } else {
+        alert('Error al guardar el mes.');
+      }
+    }
+
+    async function eliminarFila(rrn) {
+      if (!confirm(`¿Borrar fila RRN ${rrn}?`)) return;
+      const res = await fetch(`${API_ROOT}/dbsql03/${rrn}`, { method: 'DELETE' });
+      if (res.ok) cargarDatos();
+    }
+
+    async function vaciarTabla() {
+      const empresa = getEmpresa();
+      if (!confirm(`⚠️ ¿Vaciar todos los registros de la empresa ${empresa}?`)) return;
+      const res = await fetch(`${API_ROOT}/vaciar?empresa=${empresa}`, { method: 'DELETE' });
+      if (res.ok) cargarDatos();
+    }
+
+    cargarDatos();
+  </script>
+</body>
+</html>

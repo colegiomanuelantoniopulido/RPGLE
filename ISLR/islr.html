@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Declaracion ISLR - IBM i (DBSQL04)</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #f4f6f9; margin: 20px; color: #222; }
+    .card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+    h2 { margin-top: 0; color: #0f4c81; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    button { padding: 10px 16px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    .btn-primary { background: #0f4c81; color: #fff; }
+    .btn-danger { background: #c0392b; color: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border: 1px solid #ddd; padding: 8px; }
+    th { background: #0f4c81; color: #fff; text-align: right; }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+    td.num { text-align: right; font-family: Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Calculo ISLR (Desde DBSQL03 hacia DBSQL04)</h2>
+    <div class="grid">
+      <div>
+        <label>Empresa (DBSQL03)</label>
+        <select id="empresa">
+          <option value="CREMA">CREMA</option>
+          <option value="PULIDO">PULIDO</option>
+        </select>
+      </div>
+      <div>
+        <label>Ano Fiscal</label>
+        <input type="number" id="ano" value="2025">
+      </div>
+      <div>
+        <label>712 Inventario Inicial (Bs.)</label>
+        <input type="number" step="0.01" id="invIn" value="1871.50">
+      </div>
+      <div>
+        <label>717 Inventario Final (Bs.)</label>
+        <input type="number" step="0.01" id="invFi" value="9560.60">
+      </div>
+      <div>
+        <label>741 Depreciacion (Bs.)</label>
+        <input type="number" step="0.01" id="deAmo" value="845.60">
+      </div>
+      <div>
+        <button class="btn-primary" onclick="calcular()">Calcular y Guardar ISLR</button>
+      </div>
+      <div>
+        <button class="btn-danger" onclick="vaciar()">Vaciar DBSQL04</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Resultados Guardados en JOSEGARCI1.DBSQL04</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Empresa</th>
+          <th>Ano</th>
+          <th>711 Tot. Ingresos</th>
+          <th>712 Inv. Inicial</th>
+          <th>715 Tot. Compras</th>
+          <th>716 Merc. Disp.</th>
+          <th>717 Inv. Final</th>
+          <th>718 Costo Ventas</th>
+          <th>743 Tot. Gastos</th>
+          <th>942 Utilidad Ej.</th>
+        </tr>
+      </thead>
+      <tbody id="tabla"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const API = 'http://localhost:8088/api/islr';
+    const fmt = n => Number(n || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    async function cargar() {
+      const res = await fetch(API);
+      const data = await res.json();
+      const tbody = document.getElementById('tabla');
+      tbody.innerHTML = data.map(r => `
+        <tr>
+          <td>${r.EMPRESA}</td>
+          <td>${r.ANO}</td>
+          <td class="num">${fmt(r.ISLR711TOTIN)}</td>
+          <td class="num">${fmt(r.ISLR712INVIN)}</td>
+          <td class="num">${fmt(r.ISLR715TOTCO)}</td>
+          <td class="num">${fmt(r.ISLR716TOTME)}</td>
+          <td class="num">${fmt(r.ISLR717INVFI)}</td>
+          <td class="num">${fmt(r.ISLR718COSVE)}</td>
+          <td class="num">${fmt(r.ISLR743TOTGA)}</td>
+          <td class="num"><strong>${fmt(r.ISLR942UTIEJ)}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    async function calcular() {
+      const payload = {
+        empresa: document.getElementById('empresa').value,
+        ano: document.getElementById('ano').value,
+        invIn: document.getElementById('invIn').value,
+        invFi: document.getElementById('invFi').value,
+        deAmo: document.getElementById('deAmo').value
+      };
+      const res = await fetch(API + '/calcular', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (!res.ok) return alert('Error: ' + json.error);
+      cargar();
+    }
+
+    async function vaciar() {
+      if (!confirm('Seguro que deseas vaciar DBSQL04?')) return;
+      await fetch(API, { method: 'DELETE' });
+      cargar();
+    }
+
+    setTimeout(cargar, 1500);
+  </script>
+</body>
+</html>
