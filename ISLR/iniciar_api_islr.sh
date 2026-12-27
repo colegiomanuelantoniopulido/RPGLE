@@ -121,6 +121,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => console.log(`API ISLR activa en puerto ${PORT}`));
 EOF
-pkill -f api_islr.js || true
+
+kill $(ps -ef | grep '[a]pi_islr.js' | awk '{print $2}') 2>/dev/null || true
 nohup node api_islr.js > api_islr.log 2>&1 &
 echo "API ISLR iniciada en puerto 8088. Revisa api_islr.log"

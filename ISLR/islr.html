@@ -14,7 +14,7 @@
     .btn-primary { background: #0f4c81; color: #fff; }
     .btn-danger { background: #c0392b; color: #fff; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border: 1px solid #ddd; padding: 8px; }
+    th, td { border: 1px solid #ddd; padding: 8px; white-space: nowrap; }
     th { background: #0f4c81; color: #fff; text-align: right; }
     th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
     td.num { text-align: right; font-family: Consolas, monospace; }
@@ -58,24 +58,33 @@
 
   <div class="card">
     <h2>Resultados Guardados en JOSEGARCI1.DBSQL04</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Empresa</th>
-          <th>Ano</th>
-          <th>711 Tot. Ingresos</th>
-          <th>712 Inv. Inicial</th>
-          <th>715 Tot. Compras</th>
-          <th>716 Merc. Disp.</th>
-          <th>717 Inv. Final</th>
-          <th>718 Costo Ventas</th>
-          <th>743 Tot. Gastos</th>
-          <th>942 Utilidad Ej.</th>
-          <th>442 Total a Pagar</th>
-        </tr>
-      </thead>
-      <tbody id="tabla"></tbody>
-    </table>
+    <!-- 1. Abre el contenedor con scroll horizontal -->
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Empresa</th>
+            <th>Ano</th>
+            <th>711 Tot. Ingresos</th>
+            <th>712 Inv. Inicial</th>
+            <th>713 Compras Netas</th>
+            <th>715 Tot. Compras</th>
+            <th>716 Merc. Disp.</th>
+            <th>717 Inv. Final</th>
+            <th>718 Costo Ventas</th>
+            <th>735 Salarios</th>
+            <th>737 Tri. pagad.</th>
+            <th>741 Depreciacion</th>
+            <th>743 Tot. Gastos</th>
+            <th>734 Tot. Cos. Ven.</th>
+            <th>942 Utilidad Ej.</th>
+            <th>442 Total a Pagar</th>
+          </tr>
+        </thead>
+        <tbody id="tabla"></tbody>
+      </table>
+    </div>
+  <!-- 2. Cierra el contenedor justo después de </table> -->
   </div>
 
   <script>
@@ -92,11 +101,16 @@
           <td>${r.ANO}</td>
           <td class="num">${fmt(r.ISLR711TOTIN)}</td>
           <td class="num">${fmt(r.ISLR712INVIN)}</td>
+          <td class="num">${fmt(r.ISLR713COMNE)}</td>
           <td class="num">${fmt(r.ISLR715TOTCO)}</td>
           <td class="num">${fmt(r.ISLR716TOTME)}</td>
           <td class="num">${fmt(r.ISLR717INVFI)}</td>
           <td class="num">${fmt(r.ISLR718COSVE)}</td>
+          <td class="num">${fmt(r.ISLR735SALAR)}</td>
+          <td class="num">${fmt(r.ISLR737TRIPA)}</td>
+          <td class="num">${fmt(r.ISLR741DEAMO)}</td>
           <td class="num">${fmt(r.ISLR743TOTGA)}</td>
+          <td class="num">${fmt(r.ISLR734TOCOV)}</td>
           <td class="num"><strong>${fmt(r.ISLR942UTIEJ)}</strong></td>
           <td class="num"><strong>${fmt(r.ISLR442TOTPA)}</strong></td>
         </tr>
