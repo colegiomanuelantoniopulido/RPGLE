@@ -1,9 +1,9 @@
-#!/bin/bash
+#!/QOpenSys/pkgs/bin/bash
 cd /home/JOSEGARCI/rpgle_repo/ISLR
 
 cat << 'EOF' > api_islr.js
 const http = require('http');
-const db = require('/QOpenSys/pkgs/lib/nodejs20/lib/node_modules/idb-connector');
+const db = require('idb-connector');
 
 const PORT = 8088;
 
@@ -77,7 +77,7 @@ const server = http.createServer(async (req, res) => {
         const c743 = +(c735 + c737 + c741).toFixed(2);
         const c734 = c718;
         const c942 = +(c711 - c734 - c743).toFixed(2);
-        const c442 = 0;
+        const c442 = c942 > 0 ? +(c942 * 0.26).toFixed(2) : 0;
 
         await ejecutarSQL(`
           INSERT INTO JOSEGARCI1.DBSQL04 (
@@ -121,6 +121,6 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, () => console.log(`API ISLR activa en puerto ${PORT}`));
 EOF
-
+pkill -f api_islr.js || true
 nohup node api_islr.js > api_islr.log 2>&1 &
 echo "API ISLR iniciada en puerto 8088. Revisa api_islr.log"

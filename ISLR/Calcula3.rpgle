@@ -25,8 +25,12 @@ dcl-proc calcularISLR export;
   // 942: Utilidad o Perdida Ejercicio antes de Liberalidades (711 - 734 - 743)
   res.islr942UtiEj = %dech(datos.islr711TotIn - res.islr734ToCoV - res.islr743TotGa : 11 : 2);
 
-  // 442: Total a Pagar (Si aplica porcentaje o lo dejas en 0 por ahora)
-  res.islr442TotPa = 0;
+  // 442: Total a Pagar (26% de la Utilidad 942 si es mayor a 0)
+  if res.islr942UtiEj > 0;
+    res.islr442TotPa = %dech(res.islr942UtiEj * 0.26 : 11 : 2);
+  else;
+    res.islr442TotPa = 0;
+  endif;
 
   return res;
 end-proc;

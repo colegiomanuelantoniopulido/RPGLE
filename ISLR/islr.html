@@ -71,6 +71,7 @@
           <th>718 Costo Ventas</th>
           <th>743 Tot. Gastos</th>
           <th>942 Utilidad Ej.</th>
+          <th>442 Total a Pagar</th>
         </tr>
       </thead>
       <tbody id="tabla"></tbody>
@@ -97,6 +98,7 @@
           <td class="num">${fmt(r.ISLR718COSVE)}</td>
           <td class="num">${fmt(r.ISLR743TOTGA)}</td>
           <td class="num"><strong>${fmt(r.ISLR942UTIEJ)}</strong></td>
+          <td class="num"><strong>${fmt(r.ISLR442TOTPA)}</strong></td>
         </tr>
       `).join('');
     }
